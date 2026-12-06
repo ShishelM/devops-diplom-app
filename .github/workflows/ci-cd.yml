@@ -49,17 +49,11 @@ jobs:
     name: Deploy to Kubernetes (on Git Tag)
     needs: build-and-push
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
-      - name: Configure SSH
+      - name: Update Deployment image in Kubernetes
         run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H 62.84.113.137 >> ~/.ssh/known_hosts
-
-      - name: Deploy new image via SSH on master-1
-        run: |
-          ssh ubuntu@62.84.113.137 "sudo kubectl set image deployment/diplom-app \
+          kubectl set image deployment/diplom-app \
             diplom-app=${{ secrets.DOCKERHUB_USERNAME }}/diplom-app:${{ needs.build-and-push.outputs.image_tag }} \
-            -n default && sudo kubectl rollout status deployment/diplom-app -n default --timeout=120s"
+            -n default
+          kubectl rollout status deployment/diplom-app -n default --timeout=120s
