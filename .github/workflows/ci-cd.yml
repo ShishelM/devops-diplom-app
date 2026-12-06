@@ -62,7 +62,8 @@ jobs:
 
       - name: Update Deployment image in Kubernetes
         run: |
-          kubectl set image deployment/diplom-app \
+          kubectl --request-timeout=60s set image deployment/diplom-app \
             diplom-app=${{ secrets.DOCKERHUB_USERNAME }}/diplom-app:${{ needs.build-and-push.outputs.image_tag }} \
             -n default
-          kubectl rollout status deployment/diplom-app -n default --timeout=120s
+          sleep 5
+          kubectl --request-timeout=60s rollout status deployment/diplom-app -n default --timeout=180s
